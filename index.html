@@ -1,188 +1,88 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dating</title>
-
-<style>
-:root { --accent:#ff2d55; --bg:#0b0b0d; --card:#1c1c1e; --text:#fff; }
-body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system; }
-
-.header {
-padding:15px;
-text-align:center;
-font-weight:900;
-color:var(--accent);
-font-size:18px;
-}
-
-.list { padding-bottom:90px; }
-
-.row {
-display:flex;
-padding:12px;
-border-bottom:1px solid #222;
-align-items:center;
-}
-
-.avatar {
-width:60px;
-height:60px;
-border-radius:50%;
-object-fit:cover;
-margin-right:10px;
-}
-
-.name { font-weight:700; }
-.preview { color:#ff2d55; font-size:13px; }
-
-.btn-wrap {
-position:fixed;
-bottom:0;
-left:0;
-right:0;
-padding:12px;
-background:var(--card);
-}
-
-.btn {
-background:var(--accent);
-display:block;
-padding:15px;
-border-radius:12px;
-text-align:center;
-color:#fff;
-text-decoration:none;
-font-weight:800;
-}
-
-.push {
-position:fixed;
-top:-100px;
-left:10px;
-right:10px;
-background:#1c1c1e;
-padding:10px;
-border-radius:15px;
-display:flex;
-align-items:center;
-transition:0.4s;
-}
-
-.push.show { top:10px; }
-
-.push img {
-width:40px;
-height:40px;
-border-radius:50%;
-margin-right:10px;
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Access Granted</title>
+    <style>
+        :root { --accent: #ff2d55; --bg: #0b0b0d; --card: #1c1c1e; --text: #ffffff; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, system-ui, sans-serif; }
+        body { background: var(--bg); color: var(--text); display: flex; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
+        .container { width: 90%; max-width: 400px; text-align: center; }
+        .loader { width: 60px; height: 60px; border: 4px solid #333; border-top: 4px solid var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 20px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .profile-card { background: var(--card); border-radius: 25px; padding: 25px; border: 1px solid #333; display: none; animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .blur-media { width: 100%; height: 180px; background: url('https://images.pexels.com/photos/1181686/pexels-photo-1181686.jpeg?auto=compress&cs=tinysrgb&w=300') center; background-size: cover; border-radius: 15px; filter: blur(15px); margin-bottom: 20px; position: relative; }
+        .status { color: #4cd964; font-size: 12px; font-weight: bold; text-transform: uppercase; margin-bottom: 8px; display: block; }
+        h2 { font-size: 20px; margin-bottom: 10px; }
+        p { color: #aaa; font-size: 14px; line-height: 1.4; margin-bottom: 25px; }
+        .btn { background: var(--accent); color: #fff; text-decoration: none; display: block; padding: 16px; border-radius: 14px; font-weight: 800; text-transform: uppercase; font-size: 15px; box-shadow: 0 8px 15px rgba(255, 45, 85, 0.3); }
+        #exit-pop { position: fixed; inset: 0; background: rgba(0,0,0,0.96); z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(5px); }
+    </style>
 </head>
-
 <body>
 
-<div class="header" id="title"></div>
+<div class="container">
+    <div id="loading-state">
+        <div class="loader"></div>
+        <p id="l-text">Connecting...</p>
+    </div>
 
-<div class="list" id="list"></div>
-
-<div class="btn-wrap">
-<a href="#" onclick="go()" class="btn" id="cta"></a>
+    <div class="profile-card" id="card">
+        <span class="status" id="s-text">Online</span>
+        <h2 id="h-text">User Found!</h2>
+        <div class="blur-media"></div>
+        <p id="p-text">To chat with this girl, please register.</p>
+        <a href="https://tone.affomelody.com/tHHtXh" class="btn" id="b-text">CONTINUE</a>
+    </div>
 </div>
 
-<div id="push" class="push">
-<img id="pimg">
-<div>
-<b id="pname"></b><br>
-<span id="ptext"></span>
-</div>
+<div id="exit-pop">
+    <div style="background:var(--card); padding:30px; border-radius:25px; text-align:center; border:1px solid #444; width: 100%; max-width: 320px;">
+        <h2 id="eh">Wait!</h2>
+        <p id="ep" style="margin-bottom:20px; color:#ccc;">147 girls nearby. Don't go!</p>
+        <a href="https://tone.affomelody.com/tHHtXh" class="btn" id="ebtn">Stay</a>
+    </div>
 </div>
 
 <script>
+    const lang = {
+        ru: { l: "Поиск профиля TikTok...", h: "Пользователь найден!", s: "Сейчас в сети", p: "Чтобы написать девушке, которую вы только что видели в TikTok, пройдите быструю регистрацию.", b: "ПЕРЕЙТИ В ЧАТ", eh: "ПОДОЖДИ!", ep: "Рядом 147 девушек онлайн. Не уходи!", ebtn: "ОСТАТЬСЯ" },
+        uk: { l: "Пошук профілю TikTok...", h: "Користувача знайдено!", s: "Зараз онлайн", p: "Щоб написати дівчині, яку ви бачили в TikTok, пройдіть швидку реєстрацію.", b: "ПЕРЕЙТИ ДО ЧАТУ", eh: "ЗАЧЕКАЙ!", ep: "147 дівчат поруч онлайн. Не йди!", ebtn: "ЗАЛИШИТИСЬ" },
+        kk: { l: "Профиль ізделуде...", h: "Пайдаланушы табылды!", s: "Қазір желіде", p: "TikTok-та көрген қызға жазу үшін жылдам тіркелуден өтіңіз.", b: "ЧАТҚА ӨТУ", eh: "КҮТЕ ТҰР!", ep: "Жаныңда 147 қыз онлайн. Кетпе!", ebtn: "ҚАЛУ" },
+        pl: { l: "Szukanie profilu...", h: "Znaleziono użytkownika!", s: "Teraz online", p: "Aby napisać do dziewczyny z TikToka, przejdź szybką rejestrację.", b: "PRZEJDŹ DO CZATU", eh: "CZEKAJ!", ep: "147 dziewczyn w okolicy. Nie odchodź!", ebtn: "ZOSTAŃ" },
+        es: { l: "Buscando perfil...", h: "¡Usuario encontrado!", s: "En línea", p: "Para mensajear a la chica de TikTok, completa el registro rápido.", b: "IR AL CHAT", eh: "¡ESPERA!", ep: "147 chicas cerca. ¡No te vayas!", ebtn: "QUEDARME" },
+        it: { l: "Ricerca profilo...", h: "Utente trovato!", s: "Online ora", p: "Per scrivere alla ragazza di TikTok, completa la registrazione rapida.", b: "VAI ALLA CHAT", eh: "ASPETTA!", ep: "147 ragazze online vicino a te. Non andare!", ebtn: "RESTA" },
+        de: { l: "Profilsuche...", h: "Benutzer gefunden!", s: "Jetzt online", p: "Um dem Mädchen aus TikTok zu schreiben, schließe die Registrierung ab.", b: "ZUM CHAT", eh: "WARTE!", ep: "147 Mädchen in der Nähe. Geh nicht!", ebtn: "BLEIBEN" },
+        lv: { l: "Meklē profilu...", h: "Lietotājs atrasts!", s: "Tiešsaistē", p: "Lai rakstītu meitenei no TikTok, veiciet ātru reģistrāciju.", b: "DOTIES UZ ČATU", eh: "PAGAIDI!", ep: "147 meitenes tiešsaistē. Neaizej!", ebtn: "PALIKT" },
+        lt: { l: "Ieškoma profilio...", h: "Vartotojas rastas!", s: "Prisijungęs", p: "Norėdami parašyti merginai iš TikTok, užpildykite greitą registraciją.", b: "EITI Į ČATĄ", eh: "LUKTELK!", ep: "147 merginos netoliese. Neišeik!", ebtn: "LIKTI" },
+        et: { l: "Profiili otsimine...", h: "Kasutaja leitud!", s: "Praegu liinis", p: "TikToki tüdrukule kirjutamiseks vii läbi kiire registreerimine.", b: "MINE VESTLUSSE", eh: "OOTA!", ep: "147 tüdrukut läheduses. Ära mine!", ebtn: "JÄÄ" },
+        fr: { l: "Recherche du profil...", h: "Utilisateur trouvé !", s: "En ligne", p: "Pour écrire à la fille de TikTok, inscrivez-vous rapidement.", b: "ALLER AU CHAT", eh: "ATTENDS !", ep: "147 filles en ligne. Ne pars pas !", ebtn: "RESTER" },
+        nl: { l: "Profiel zoeken...", h: "Gebruiker gevonden!", s: "Nu online", p: "Om het meisje van TikTok te berichten, registreer je snel.", b: "NAAR DE CHAT", eh: "WACHT!", ep: "147 meisjes online. Ga niet weg!", ebtn: "BLIJF" },
+        en: { l: "Scanning TikTok ID...", h: "User Found!", s: "Online Now", p: "To message the girl you just saw in TikTok, complete a quick registration.", b: "CONTINUE TO CHAT", eh: "WAIT!", ep: "147 girls online nearby. Don't go!", ebtn: "STAY" }
+    };
 
-const smartlink = "https://tone.affomelody.com/tHHtXh";
+    let uLang = navigator.language.split('-')[0];
+    if(uLang === 'ua' || uLang === 'be') uLang = (uLang === 'ua') ? 'uk' : 'ru';
+    const cur = lang[uLang] || lang.en;
 
-// 🌍 языки + имена
-const langs = {
-ru:{title:"Девушки онлайн рядом",cta:"Смотреть анкеты",preview:"Я сейчас онлайн 😊",
-names:["Аня","Катя","Лена","Настя","Оля","Марина"]},
+    // Применяем локализацию
+    Object.keys(cur).forEach(key => {
+        const el = document.getElementById(key + (key.length === 1 ? '-text' : ''));
+        if(el) el.innerText = cur[key];
+    });
 
-uk:{title:"Дівчата онлайн поруч",cta:"Дивитись анкети",preview:"Я зараз онлайн 😊",
-names:["Оксана","Іра","Юля","Марина","Аня","Леся"]},
+    setTimeout(() => {
+        document.getElementById('loading-state').style.display = 'none';
+        document.getElementById('card').style.display = 'block';
+    }, 2200);
 
-pl:{title:"Dziewczyny online w pobliżu",cta:"Zobacz profile",preview:"Jestem online 😊",
-names:["Kasia","Maja","Julia","Ola","Natalia","Zuzanna"]},
-
-de:{title:"Frauen in deiner Nähe online",cta:"Profile ansehen",preview:"Ich bin online 😊",
-names:["Anna","Laura","Sophie","Lena","Julia","Lea"]},
-
-es:{title:"Chicas cerca de ti",cta:"Ver perfiles",preview:"Estoy en línea 😊",
-names:["Maria","Sofia","Lucia","Elena","Marta","Laura"]},
-
-fr:{title:"Filles en ligne près de toi",cta:"Voir profils",preview:"Je suis en ligne 😊",
-names:["Emma","Lea","Camille","Julie","Sarah","Laura"]},
-
-it:{title:"Ragazze online vicino a te",cta:"Guarda profili",preview:"Sono online 😊",
-names:["Giulia","Sofia","Martina","Chiara","Sara","Elena"]},
-
-tr:{title:"Yakındaki kadınlar çevrimiçi",cta:"Profilleri gör",preview:"Şu an çevrimiçiyim 😊",
-names:["Ayşe","Fatma","Elif","Zeynep","Merve","Seda"]},
-
-ro:{title:"Fete online lângă tine",cta:"Vezi profiluri",preview:"Sunt online 😊",
-names:["Maria","Elena","Ioana","Ana","Andreea","Bianca"]},
-
-en:{title:"Girls online near you",cta:"See profiles",preview:"I'm online 😊",
-names:["Emily","Chloe","Olivia","Mia","Sophie","Emma"]}
-};
-
-// язык
-let lang = navigator.language.split('-')[0];
-if(!langs[lang]) lang = "en";
-const cur = langs[lang];
-
-// UI
-document.getElementById('title').innerText = cur.title;
-document.getElementById('cta').innerText = cur.cta;
-
-// список
-const list = document.getElementById('list');
-
-cur.names.forEach((n,i)=>{
-let row = document.createElement('div');
-row.className = "row";
-row.innerHTML = `
-<img src="https://randomuser.me/api/portraits/women/${i+10}.jpg" class="avatar">
-<div>
-<div class="name">${n}</div>
-<div class="preview">${cur.preview}</div>
-</div>
-`;
-list.appendChild(row);
-});
-
-// переход
-function go(){
-window.location.href = smartlink;
-}
-
-// пуш (мягкий, не обман)
-function showPush(){
-const p = document.getElementById('push');
-const i = Math.floor(Math.random()*cur.names.length);
-
-document.getElementById('pname').innerText = cur.names[i];
-document.getElementById('ptext').innerText = cur.preview;
-document.getElementById('pimg').src = `https://randomuser.me/api/portraits/women/${i+10}.jpg`;
-
-p.classList.add('show');
-setTimeout(()=>p.classList.remove('show'),4000);
-}
-
-setInterval(showPush,15000);
-setTimeout(showPush,3000);
-
+    for(let i=0; i<15; i++) { history.pushState(null, "", ""); }
+    window.onpopstate = () => {
+        document.getElementById('exit-pop').style.display = 'flex';
+        history.pushState(null, "", "");
+    };
 </script>
-
 </body>
 </html>
